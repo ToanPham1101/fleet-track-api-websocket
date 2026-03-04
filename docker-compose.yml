@@ -1,0 +1,74 @@
+
+# Infrastructure services for Fleet Tracker Platform
+# Run with: docker compose up -d
+
+services:
+
+  # ============================================================
+  # PostgreSQL + PostGIS
+  # ============================================================
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: fleettrack-postgres
+    environment:
+      POSTGRES_DB: fleettrack
+      POSTGRES_USER: fleettrack
+      POSTGRES_PASSWORD: fleettrack
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U fleettrack" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Redis (event bus: Streams + Pub/Sub)
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: fleettrack-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ============================================================
+  # EMQX MQTT Broker (supports shared subscriptions out of the box)
+  # Dashboard: http://localhost:18083 (admin/public)
+  # ============================================================
+  emqx:
+    image: emqx/emqx:5.6
+    container_name: fleettrack-emqx
+    environment:
+      EMQX_NAME: fleettrack
+      EMQX_HOST: 127.0.0.1
+      # Allow anonymous connections for development
+      EMQX_ALLOW_ANONYMOUS: "true"
+      EMQX_LISTENER__TCP__EXTERNAL: "1883"
+      EMQX_LISTENER__WS__EXTERNAL: "8083"
+    ports:
+      - "1883:1883"    # MQTT TCP
+      - "8883:8883"    # MQTT TLS (configure certs for production)
+      - "8083:8083"    # MQTT WebSocket
+      - "18083:18083"  # EMQX Dashboard
+    volumes:
+      - emqx_data:/opt/emqx/data
+    healthcheck:
+      test: [ "CMD", "/opt/emqx/bin/emqx", "ctl", "status" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
+  redis_data:
+  emqx_data:
+

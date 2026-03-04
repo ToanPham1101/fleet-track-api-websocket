@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: fleet-ws-gateway
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+
+fleet:
+  security:
+    jwt:
+      secret: "dGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IGZvciBITUFDIFNIQTI1NiBhbGdvcml0aG0="
+      access-token-validity-ms: 3600000
+
+server:
+  port: 8083
+
+logging:
+  level:
+    com.fleettrack.wsgateway: DEBUG
+

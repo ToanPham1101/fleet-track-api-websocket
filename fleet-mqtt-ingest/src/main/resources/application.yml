@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: fleet-mqtt-ingest
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/fleettrack
+    username: fleettrack
+    password: fleettrack
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 10
+      connection-timeout: 5000
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+# MQTT Configuration
+fleet:
+  mqtt:
+    broker-url: tcp://localhost:1883
+    client-id: fleet-ingest-${random.uuid}
+    topic-pattern: "$share/ingest-group/fleet/+/device/+/telemetry"
+    qos: 1
+    max-timestamp-drift-ms: 30000
+    batch-size: 500
+    batch-flush-interval-ms: 1000
+
+server:
+  port: 8081
+
+logging:
+  level:
+    com.fleettrack.ingest: DEBUG
+    org.eclipse.paho: WARN
+
