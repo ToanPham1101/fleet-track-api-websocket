@@ -9,7 +9,7 @@ INSERT INTO users (id, tenant_id, email, password_hash, full_name, role) VALUES
     ('b0000000-0000-0000-0000-000000000001',
      'a0000000-0000-0000-0000-000000000001',
      'admin@acme.com',
-     '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+     '$2y$10$m.eUm.DoiLE4Ygis7unube/DNpJ7kQ769miA9cFblO4RgJL3Zri36',
      'Admin User', 'ADMIN');
 
 -- Sample devices

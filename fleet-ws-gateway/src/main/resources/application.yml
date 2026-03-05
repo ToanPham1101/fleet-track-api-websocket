@@ -19,7 +19,7 @@ fleet:
       access-token-validity-ms: 3600000
 
 server:
-  port: 8083
+  port: 8084
 
 logging:
   level:
